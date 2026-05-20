@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      args:
+        - REGISTRY_MIRROR=https://mirror.ccs.tencentyun.com
+    image: todo-backend
+    container_name: todo-backend
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./backend/data:/app/data
+    networks:
+      - todo-network
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - REGISTRY_MIRROR=https://mirror.ccs.tencentyun.com
+    image: todo-frontend
+    container_name: todo-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - todo-network
+    restart: unless-stopped
+
+networks:
+  todo-network:
+    driver: bridge
